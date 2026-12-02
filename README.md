@@ -1,4 +1,15 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Socially
+
+A simple social app built with [Next.js](https://nextjs.org) (App Router), [Clerk](https://clerk.com) authentication, Tailwind CSS and shadcn/ui components.
+
+## Features
+
+- **Post feed** — signed-in users can write posts (up to 280 characters, with a live character count), like/unlike posts and delete their own posts. Signed-out visitors see a sign-in prompt, and an empty state is shown until the first post is shared.
+- **Dark / light mode** — a theme toggle in the header switches between light and dark mode, following the system preference by default (powered by `next-themes`).
+- **Header** — sticky header with the Socially brand, theme toggle and sign-in / user menu.
+- **Authentication** — sign-in and user menu via Clerk.
+
+> Posts are currently kept in client-side state only; they reset on page reload. Persisting posts (database + API) is a planned next step.
 
 ## Getting Started
 
@@ -16,7 +27,7 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
