@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SignedIn, SignedOut, SignInButton, useUser } from "@clerk/nextjs";
 import { Heart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const MAX_LENGTH = 280;
+const STORAGE_KEY = "socially-posts";
 
 type Post = {
   id: number;
@@ -20,6 +21,50 @@ export default function Home() {
   const { user } = useUser();
   const [posts, setPosts] = useState<Post[]>([]);
   const [draft, setDraft] = useState("");
+  const [loaded, setLoaded] = useState(false);
+
+  // Restore posts saved in this browser, so the feed survives a reload.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Array<
+          Omit<Post, "createdAt"> & { createdAt: string }
+        >;
+        if (Array.isArray(parsed)) {
+          setPosts(
+            parsed
+              .filter(
+                (post) =>
+                  post &&
+                  typeof post.id === "number" &&
+                  typeof post.author === "string" &&
+                  typeof post.content === "string"
+              )
+              .map((post) => ({
+                ...post,
+                likes: typeof post.likes === "number" ? post.likes : 0,
+                liked: Boolean(post.liked),
+                createdAt: new Date(post.createdAt),
+              }))
+          );
+        }
+      }
+    } catch {
+      // Ignore corrupt saved data and start with an empty feed.
+    }
+    setLoaded(true);
+  }, []);
+
+  // Save posts after the initial load, so we never overwrite them with [].
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    } catch {
+      // Storage may be unavailable (e.g. private mode); the feed still works.
+    }
+  }, [posts, loaded]);
 
   const author = user?.fullName ?? user?.username ?? "You";
 
@@ -88,7 +133,11 @@ export default function Home() {
         </div>
       </SignedIn>
 
-      {posts.length === 0 ? (
+      {!loaded ? (
+        <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
+          Loading your feed&hellip;
+        </div>
+      ) : posts.length === 0 ? (
         <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
           No posts yet &mdash; be the first to share something!
         </div>
