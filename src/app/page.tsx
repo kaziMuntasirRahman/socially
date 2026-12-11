@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SignedIn, SignedOut, SignInButton, useUser } from "@clerk/nextjs";
-import { Heart, Trash2 } from "lucide-react";
+import { Heart, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const MAX_LENGTH = 280;
@@ -22,6 +22,8 @@ export default function Home() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [draft, setDraft] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const [query, setQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"newest" | "liked">("newest");
 
   // Restore posts saved in this browser, so the feed survives a reload.
   useEffect(() => {
@@ -99,6 +101,21 @@ export default function Home() {
     setPosts((prev) => prev.filter((post) => post.id !== id));
   }
 
+  const visiblePosts = posts
+    .filter((post) => {
+      const term = query.trim().toLowerCase();
+      return (
+        !term ||
+        post.content.toLowerCase().includes(term) ||
+        post.author.toLowerCase().includes(term)
+      );
+    })
+    .sort((a, b) =>
+      sortBy === "liked"
+        ? b.likes - a.likes || b.createdAt.getTime() - a.createdAt.getTime()
+        : b.createdAt.getTime() - a.createdAt.getTime()
+    );
+
   return (
     <div className="space-y-6">
       <SignedOut>
@@ -142,8 +159,42 @@ export default function Home() {
           No posts yet &mdash; be the first to share something!
         </div>
       ) : (
+        <>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex min-w-48 flex-1 items-center gap-2 rounded-md border px-3 py-2">
+              <Search className="h-4 w-4 text-muted-foreground" />
+              <input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search posts or authors"
+                aria-label="Search posts or authors"
+                className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              />
+            </label>
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as "newest" | "liked")}
+              aria-label="Sort posts"
+              className="rounded-md border bg-transparent px-2 py-2 text-sm"
+            >
+              <option value="newest">Newest first</option>
+              <option value="liked">Most liked</option>
+            </select>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Showing {visiblePosts.length} of {posts.length}{" "}
+            {posts.length === 1 ? "post" : "posts"}
+          </p>
+          {visiblePosts.length === 0 ? (
+            <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
+              <p>No posts match &ldquo;{query.trim()}&rdquo;.</p>
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => setQuery("")}>
+                Clear search
+              </Button>
+            </div>
+          ) : (
         <ul className="space-y-4">
-          {posts.map((post) => (
+          {visiblePosts.map((post) => (
             <li key={post.id} className="rounded-lg border p-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-semibold">{post.author}</span>
@@ -177,6 +228,8 @@ export default function Home() {
             </li>
           ))}
         </ul>
+          )}
+        </>
       )}
     </div>
   );
