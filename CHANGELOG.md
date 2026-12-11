@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.3.0 — 2026-12-11
+
+### Added
+
+- Persistent feed: posts and likes are saved to `localStorage` and restored on reload (with a brief loading state, and corrupt/unavailable storage handled gracefully), instead of resetting on every refresh.
+- Feed search and sort: search by post text or author, sort by newest first or most liked, with a "Showing X of Y posts" count and a no-results state with a clear-search button.
+
+### Notes
+
+- Storage is per-browser only; posts are not yet shared between users or devices. A database + API remains the planned next step.
+
 ## v0.2.0 — 2026-12-02
 
 ### Added

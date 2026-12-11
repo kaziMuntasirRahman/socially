@@ -5,11 +5,13 @@ A simple social app built with [Next.js](https://nextjs.org) (App Router), [Cler
 ## Features
 
 - **Post feed** — signed-in users can write posts (up to 280 characters, with a live character count), like/unlike posts and delete their own posts. Signed-out visitors see a sign-in prompt, and an empty state is shown until the first post is shared.
+- **Persistent feed** — posts (with likes) are saved in the browser's `localStorage`, so the feed survives a page reload on the same device.
+- **Search & sort** — search the feed by post text or author, sort by newest first or most liked, with a live result count and a clear-search empty state when nothing matches.
 - **Dark / light mode** — a theme toggle in the header switches between light and dark mode, following the system preference by default (powered by `next-themes`).
 - **Header** — sticky header with the Socially brand, theme toggle and sign-in / user menu.
 - **Authentication** — sign-in and user menu via Clerk.
 
-> Posts are currently kept in client-side state only; they reset on page reload. Persisting posts (database + API) is a planned next step.
+> Posts are kept in the browser's `localStorage` for now, so they persist across reloads on the same device but are not shared between users or devices. Persisting posts server-side (database + API) is a planned next step.
 
 ## Getting Started
 
