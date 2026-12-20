@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.0 — 2026-12-20
+
+### Added
+
+- Bookmarks: save any post with the bookmark button and use the "Saved only" toggle to see just your saved posts. Bookmarks are kept in `localStorage` with the rest of the feed, and older saved posts without a bookmark flag still load fine.
+- Composer shortcuts: press Ctrl+Enter (or Cmd+Enter) to post, clear the draft with one tap, and see a red warning with the remaining count when you are within 20 characters of the 280-character limit.
+
+### Notes
+
+- Storage is still per-browser only; posts and bookmarks are not yet shared between users or devices.
+
 ## v0.3.0 — 2026-12-11
 
 ### Added
