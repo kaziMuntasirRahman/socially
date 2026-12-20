@@ -150,15 +150,36 @@ export default function Home() {
             onChange={(e) => setDraft(e.target.value.slice(0, MAX_LENGTH))}
             placeholder="What&apos;s happening?"
             rows={3}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === "Enter") handlePost();
+            }}
             className="w-full resize-none bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
           <div className="mt-2 flex items-center justify-between">
-            <span className="text-xs text-muted-foreground">
+            <span
+              className={
+                MAX_LENGTH - draft.length <= 20
+                  ? "text-xs font-medium text-red-500"
+                  : "text-xs text-muted-foreground"
+              }
+            >
               {draft.length}/{MAX_LENGTH}
+              {MAX_LENGTH - draft.length <= 20 &&
+                ` (${MAX_LENGTH - draft.length} left)`}
             </span>
-            <Button size="sm" disabled={!draft.trim()} onClick={handlePost}>
-              Post
-            </Button>
+            <div className="flex items-center gap-2">
+              <span className="hidden text-xs text-muted-foreground sm:inline">
+                Ctrl+Enter to post
+              </span>
+              {draft && (
+                <Button variant="ghost" size="sm" onClick={() => setDraft("")}>
+                  Clear
+                </Button>
+              )}
+              <Button size="sm" disabled={!draft.trim()} onClick={handlePost}>
+                Post
+              </Button>
+            </div>
           </div>
         </div>
       </SignedIn>
