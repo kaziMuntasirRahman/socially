@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SignedIn, SignedOut, SignInButton, useUser } from "@clerk/nextjs";
-import { Heart, Search, Trash2 } from "lucide-react";
+import { Bookmark, Heart, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const MAX_LENGTH = 280;
@@ -15,6 +15,7 @@ type Post = {
   createdAt: Date;
   likes: number;
   liked: boolean;
+  bookmarked?: boolean;
 };
 
 export default function Home() {
@@ -24,6 +25,7 @@ export default function Home() {
   const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<"newest" | "liked">("newest");
+  const [savedOnly, setSavedOnly] = useState(false);
 
   // Restore posts saved in this browser, so the feed survives a reload.
   useEffect(() => {
@@ -47,6 +49,7 @@ export default function Home() {
                 ...post,
                 likes: typeof post.likes === "number" ? post.likes : 0,
                 liked: Boolean(post.liked),
+                bookmarked: Boolean(post.bookmarked),
                 createdAt: new Date(post.createdAt),
               }))
           );
@@ -81,6 +84,7 @@ export default function Home() {
         createdAt: new Date(),
         likes: 0,
         liked: false,
+        bookmarked: false,
       },
       ...prev,
     ]);
@@ -97,6 +101,14 @@ export default function Home() {
     );
   }
 
+  function toggleBookmark(id: number) {
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === id ? { ...post, bookmarked: !post.bookmarked } : post
+      )
+    );
+  }
+
   function deletePost(id: number) {
     setPosts((prev) => prev.filter((post) => post.id !== id));
   }
@@ -105,9 +117,10 @@ export default function Home() {
     .filter((post) => {
       const term = query.trim().toLowerCase();
       return (
-        !term ||
+        (!savedOnly || post.bookmarked) &&
+        (!term ||
         post.content.toLowerCase().includes(term) ||
-        post.author.toLowerCase().includes(term)
+        post.author.toLowerCase().includes(term))
       );
     })
     .sort((a, b) =>
@@ -180,6 +193,15 @@ export default function Home() {
               <option value="newest">Newest first</option>
               <option value="liked">Most liked</option>
             </select>
+            <Button
+              variant={savedOnly ? "default" : "outline"}
+              size="sm"
+              aria-pressed={savedOnly}
+              onClick={() => setSavedOnly((value) => !value)}
+            >
+              <Bookmark className={savedOnly ? "fill-current" : ""} />
+              Saved only
+            </Button>
           </div>
           <p className="text-xs text-muted-foreground">
             Showing {visiblePosts.length} of {posts.length}{" "}
@@ -187,9 +209,9 @@ export default function Home() {
           </p>
           {visiblePosts.length === 0 ? (
             <div className="rounded-lg border p-6 text-center text-sm text-muted-foreground">
-              <p>No posts match &ldquo;{query.trim()}&rdquo;.</p>
-              <Button variant="outline" size="sm" className="mt-3" onClick={() => setQuery("")}>
-                Clear search
+              <p>{savedOnly && !query.trim() ? "No saved posts yet — tap the bookmark on a post to save it." : <>No posts match &ldquo;{query.trim()}&rdquo;.</>}</p>
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => { setQuery(""); setSavedOnly(false); }}>
+                Clear filters
               </Button>
             </div>
           ) : (
@@ -215,6 +237,15 @@ export default function Home() {
                 >
                   <Heart className={post.liked ? "fill-red-500 text-red-500" : ""} />
                   {post.likes > 0 && <span>{post.likes}</span>}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label={post.bookmarked ? "Remove bookmark" : "Bookmark post"}
+                  aria-pressed={Boolean(post.bookmarked)}
+                  onClick={() => toggleBookmark(post.id)}
+                >
+                  <Bookmark className={post.bookmarked ? "fill-current" : ""} />
                 </Button>
                 <Button
                   variant="ghost"
