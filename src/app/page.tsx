@@ -24,7 +24,7 @@ export default function Home() {
   const [draft, setDraft] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"newest" | "liked">("newest");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "liked">("newest");
   const [savedOnly, setSavedOnly] = useState(false);
 
   // Restore posts saved in this browser, so the feed survives a reload.
@@ -123,11 +123,13 @@ export default function Home() {
         post.author.toLowerCase().includes(term))
       );
     })
-    .sort((a, b) =>
-      sortBy === "liked"
-        ? b.likes - a.likes || b.createdAt.getTime() - a.createdAt.getTime()
-        : b.createdAt.getTime() - a.createdAt.getTime()
-    );
+    .sort((a, b) => {
+      if (sortBy === "liked")
+        return b.likes - a.likes || b.createdAt.getTime() - a.createdAt.getTime();
+      if (sortBy === "oldest")
+        return a.createdAt.getTime() - b.createdAt.getTime();
+      return b.createdAt.getTime() - a.createdAt.getTime();
+    });
 
   return (
     <div className="space-y-6">
@@ -207,11 +209,12 @@ export default function Home() {
             </label>
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as "newest" | "liked")}
+              onChange={(e) => setSortBy(e.target.value as "newest" | "oldest" | "liked")}
               aria-label="Sort posts"
               className="rounded-md border bg-transparent px-2 py-2 text-sm"
             >
               <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
               <option value="liked">Most liked</option>
             </select>
             <Button
