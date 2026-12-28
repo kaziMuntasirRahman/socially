@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.5.0 — 2026-12-28
+
+### Added
+
+- Oldest-first sort: the feed sort menu now offers Newest first, Oldest first and Most liked.
+- Edit posts: use the pencil button on a post to edit it inline (280-character limit with live count, Save/Cancel), and edited posts show an "(edited)" marker. Edits are kept in `localStorage` with the rest of the feed.
+
+### Notes
+
+- Storage is still per-browser only; posts, bookmarks and edits are not yet shared between users or devices.
+
 ## v0.4.0 — 2026-12-20
 
 ### Added
