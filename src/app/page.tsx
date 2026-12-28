@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { SignedIn, SignedOut, SignInButton, useUser } from "@clerk/nextjs";
-import { Bookmark, Heart, Search, Trash2 } from "lucide-react";
+import { Bookmark, Heart, Pencil, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const MAX_LENGTH = 280;
@@ -16,6 +16,7 @@ type Post = {
   likes: number;
   liked: boolean;
   bookmarked?: boolean;
+  editedAt?: string;
 };
 
 export default function Home() {
@@ -26,6 +27,8 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "liked">("newest");
   const [savedOnly, setSavedOnly] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editDraft, setEditDraft] = useState("");
 
   // Restore posts saved in this browser, so the feed survives a reload.
   useEffect(() => {
@@ -111,6 +114,25 @@ export default function Home() {
 
   function deletePost(id: number) {
     setPosts((prev) => prev.filter((post) => post.id !== id));
+    if (editingId === id) setEditingId(null);
+  }
+
+  function startEdit(post: Post) {
+    setEditingId(post.id);
+    setEditDraft(post.content);
+  }
+
+  function saveEdit(id: number) {
+    const content = editDraft.trim();
+    if (!content) return;
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === id
+          ? { ...post, content, editedAt: new Date().toISOString() }
+          : post
+      )
+    );
+    setEditingId(null);
   }
 
   const visiblePosts = posts
@@ -251,7 +273,37 @@ export default function Home() {
                   })}
                 </span>
               </div>
-              <p className="mt-2 whitespace-pre-wrap text-sm">{post.content}</p>
+              {editingId === post.id ? (
+                <div className="mt-2">
+                  <textarea
+                    value={editDraft}
+                    onChange={(e) => setEditDraft(e.target.value.slice(0, MAX_LENGTH))}
+                    rows={3}
+                    aria-label="Edit post"
+                    className="w-full resize-none rounded-md border bg-transparent p-2 text-sm outline-none"
+                  />
+                  <div className="mt-2 flex items-center justify-between">
+                    <span className="text-xs text-muted-foreground">
+                      {editDraft.length}/{MAX_LENGTH}
+                    </span>
+                    <div className="flex gap-2">
+                      <Button variant="ghost" size="sm" onClick={() => setEditingId(null)}>
+                        Cancel
+                      </Button>
+                      <Button size="sm" disabled={!editDraft.trim()} onClick={() => saveEdit(post.id)}>
+                        Save
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-2 whitespace-pre-wrap text-sm">
+                  {post.content}
+                  {post.editedAt && (
+                    <span className="ml-2 text-xs text-muted-foreground">(edited)</span>
+                  )}
+                </p>
+              )}
               <div className="mt-3 flex items-center gap-2">
                 <Button
                   variant="ghost"
@@ -270,6 +322,14 @@ export default function Home() {
                   onClick={() => toggleBookmark(post.id)}
                 >
                   <Bookmark className={post.bookmarked ? "fill-current" : ""} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Edit post"
+                  onClick={() => startEdit(post)}
+                >
+                  <Pencil />
                 </Button>
                 <Button
                   variant="ghost"
